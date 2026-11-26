@@ -20,7 +20,7 @@ def handle(db,x):
     if op=='member':
         sl=one(db,'SELECT * FROM slices WHERE id=?',(x['slice'],))
         service=one(db,'SELECT * FROM services WHERE name=?',(x['service'],))
-        duplicate=one(db,"SELECT id FROM endpoint_members WHERE service=? AND pod_uid=? AND status IN ('healthy','published','draining')",(x['service'],x['pod_uid']))
+        duplicate=one(db,"SELECT id FROM endpoint_members WHERE service=? AND service_uid=? AND status!='removed' AND (pod_uid=? OR address=?)",(x['service'],sl['uid'] if sl else None,x['pod_uid'],x['address']))
         if not sl or sl['service']!=x['service'] or sl['status']!='active' or not service or service['uid']!=sl['uid'] or service['port']!=x['port'] or duplicate:return {'decision':'member_denied'}
         db.execute('INSERT INTO endpoint_members VALUES(?,?,?,?,?,?,?,?,?,?)',(x['id'],x['slice'],x['service'],sl['uid'],x['pod_uid'],x['address'],x['port'],'candidate',x['at'],None))
         return {'decision':'member_candidate'}
@@ -30,7 +30,8 @@ def handle(db,x):
         if not member or member['pod_uid']!=x['pod_uid'] or prior['at'] is not None and x['at']<=prior['at'] or member['status'] in ('draining','removed'):
             return {'decision':'health_denied'}
         db.execute('INSERT INTO health_receipts VALUES(?,?,?,?,?)',(x['id'],x['member'],x['pod_uid'],x['at'],int(x['healthy'])))
-        db.execute('UPDATE endpoint_members SET status=? WHERE id=?',('healthy' if x['healthy'] else 'isolated',x['member']))
+        new_status=('published' if member['status']=='published' else 'healthy') if x['healthy'] else 'isolated'
+        db.execute('UPDATE endpoint_members SET status=? WHERE id=?',(new_status,x['member']))
         if not x['healthy']:
             for answer in many(db,"SELECT id,members FROM answer_sets WHERE service=? AND status='active'",(member['service'],)):
                 if any(m['id']==member['id'] for m in json.loads(answer['members'])):

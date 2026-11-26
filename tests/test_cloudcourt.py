@@ -45,10 +45,27 @@ class DiscoveryTests(unittest.TestCase):
         self.start()
         self.assertEqual(self.run_event('endpoint',{'event_id':'e8','op':'health','id':'health-fail','member':'member-a','pod_uid':'pod-a','at':11,'healthy':False})['decision'],'member_isolated')
         self.assertEqual(self.run_event('resolver',{'event_id':'r4','op':'lookup','id':'lookup-2','pin':'pin-1','client':'client-a','at':12})['decision'],'cache_refresh_required')
+    def test_healthy_refresh_preserves_published_member(self):
+        self.start()
+        self.assertEqual(self.run_event('endpoint',{'event_id':'e8','op':'health','id':'health-refresh','member':'member-a','pod_uid':'pod-a','at':11,'healthy':True})['decision'],'member_healthy')
+        self.assertEqual(one(self.db,"SELECT status FROM endpoint_members WHERE id='member-a'")['status'],'published')
+        self.assertEqual(self.run_event('resolver',{'event_id':'r4','op':'lookup','id':'lookup-2','pin':'pin-1','client':'client-a','at':12})['decision'],'cache_valid')
     def test_cross_tenant_service_name_cannot_steal_old_identity(self):
         self.fixture('identity','normal')
         self.run_event('identity',{'event_id':'other-owner','op':'owner','id':'other-owner','name':'checkout','tenant':'tenant-b','owner':'team-b','generation':1,'at':3,'expires':200})
         self.assertEqual(self.run_event('identity',{'event_id':'other-service','op':'service','id':'other-rev','name':'checkout','uid':'svc-b','tenant':'tenant-b','generation':2,'port':8080,'at':4})['decision'],'service_owner_conflict')
+    def test_two_candidate_slices_cannot_publish_same_pod(self):
+        self.fixture('identity','normal')
+        events=json.loads((ROOT/'fixtures'/'endpoint-normal.json').read_text(encoding='utf-8'))
+        for event in events[:2]:self.run_event('endpoint',event)
+        self.run_event('endpoint',{'event_id':'other-slice','op':'slice','id':'slice-b','service':'checkout','service_uid':'svc-a','generation':1})
+        self.assertEqual(self.run_event('endpoint',{'event_id':'other-member','op':'member','id':'other-member','slice':'slice-b','service':'checkout','pod_uid':'pod-a','address':'10.0.0.1','port':8080,'at':3})['decision'],'member_denied')
+    def test_owner_expiry_invalidates_answers_even_when_ttl_remains(self):
+        self.start()
+        self.assertEqual(self.run_event('resolver',{'event_id':'late-answer','op':'answer','id':'late-answer','service':'checkout','at':201,'expires':300})['decision'],'answer_denied')
+        self.assertEqual(self.run_event('resolver',{'event_id':'long-answer','op':'answer','id':'long-answer','service':'checkout','at':100,'expires':300})['decision'],'answer_issued')
+        self.assertEqual(self.run_event('resolver',{'event_id':'long-pin','op':'pin','id':'long-pin','client':'client-long','answer':'long-answer','at':101})['decision'],'cache_pinned')
+        self.assertEqual(self.run_event('resolver',{'event_id':'late-lookup','op':'lookup','id':'late-lookup','client':'client-long','pin':'long-pin','at':201})['decision'],'cache_refresh_required')
     def test_event_identity_and_replay(self):
         self.start();self.fixture('identity','failure');self.fixture('endpoint','failure');self.fixture('resolver','failure')
         command=json.loads((ROOT/'fixtures'/'identity-normal.json').read_text(encoding='utf-8'))[0]
