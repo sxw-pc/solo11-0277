@@ -1,0 +1,4 @@
+[
+ {"event_id":"if1","op":"service","id":"stale-revision","name":"checkout","uid":"svc-old","tenant":"tenant-a","generation":1,"port":8080,"at":100},
+ {"event_id":"if2","op":"owner","id":"owner-conflict","name":"checkout","tenant":"tenant-a","owner":"team-b","generation":2,"at":100,"expires":300}
+]

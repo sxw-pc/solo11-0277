@@ -1,0 +1,9 @@
+[
+ {"event_id":"e1","op":"slice","id":"slice-a","service":"checkout","service_uid":"svc-a","generation":1},
+ {"event_id":"e2","op":"member","id":"member-a","slice":"slice-a","service":"checkout","pod_uid":"pod-a","address":"10.0.0.1","port":8080,"at":3},
+ {"event_id":"e3","op":"health","id":"health-a","member":"member-a","pod_uid":"pod-a","at":4,"healthy":true},
+ {"event_id":"e4","op":"publish","member":"member-a"},
+ {"event_id":"e5","op":"member","id":"member-b","slice":"slice-a","service":"checkout","pod_uid":"pod-b","address":"10.0.0.2","port":8080,"at":5},
+ {"event_id":"e6","op":"health","id":"health-b","member":"member-b","pod_uid":"pod-b","at":6,"healthy":true},
+ {"event_id":"e7","op":"publish","member":"member-b"}
+]

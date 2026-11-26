@@ -1,0 +1,4 @@
+[
+ {"event_id":"i1","op":"owner","id":"owner-1","name":"checkout","tenant":"tenant-a","owner":"team-a","generation":1,"at":1,"expires":200},
+ {"event_id":"i2","op":"service","id":"revision-1","name":"checkout","uid":"svc-a","tenant":"tenant-a","generation":1,"port":8080,"at":2}
+]

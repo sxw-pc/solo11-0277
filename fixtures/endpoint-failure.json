@@ -1,0 +1,4 @@
+[
+ {"event_id":"ef1","op":"member","id":"duplicate-pod","slice":"slice-a","service":"checkout","pod_uid":"pod-a","address":"10.0.0.9","port":8080,"at":7},
+ {"event_id":"ef2","op":"health","id":"old-health","member":"member-a","pod_uid":"pod-a","at":3,"healthy":false}
+]

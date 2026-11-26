@@ -1,0 +1,4 @@
+[
+ {"event_id":"rf1","op":"lookup","id":"lookup-late","pin":"pin-1","client":"client-a","at":51},
+ {"event_id":"rf2","op":"pin","id":"pin-late","client":"client-b","answer":"answer-1","at":51}
+]

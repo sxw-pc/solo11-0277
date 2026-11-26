@@ -1,0 +1,5 @@
+[
+ {"event_id":"r1","op":"answer","id":"answer-1","service":"checkout","at":7,"expires":50},
+ {"event_id":"r2","op":"pin","id":"pin-1","client":"client-a","answer":"answer-1","at":8},
+ {"event_id":"r3","op":"lookup","id":"lookup-1","pin":"pin-1","client":"client-a","at":9}
+]
