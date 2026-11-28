@@ -44,4 +44,7 @@ def handle(db,x):
         db.execute("UPDATE answer_sets SET status='revoked' WHERE id=?",(a['id'],))
         db.execute("UPDATE client_pins SET status='refresh' WHERE answer=? AND status='active'",(a['id'],))
         return {'decision':'answer_revoked'}
+    if op=='signed':
+        from .dial_cache import signed_readback
+        return signed_readback(db,x)
     return {'decision':'unknown_operation'}
